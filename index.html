@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meine Kamera</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #17132c, #38206b);
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+p {
+  color: #d7cafa;
+}
+
+.camera {
+  width: 100%;
+  max-width: 500px;
+  margin: 25px auto;
+  background: #100e19;
+  padding: 12px;
+  border-radius: 22px;
+  box-shadow: 0 10px 35px #0006;
+}
+
+video {
+  width: 100%;
+  display: block;
+  border-radius: 15px;
+  background: black;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+button {
+  border: none;
+  padding: 15px 20px;
+  margin: 7px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #a77bff;
+  color: white;
+}
+
+button:hover {
+  background: #8954ed;
+}
+
+.shutter {
+  background: #ff477e;
+  font-size: 20px;
+  padding: 18px 30px;
+}
+
+canvas {
+  display: none;
+}
+
+#photo {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+
+#download {
+  display: none;
+  text-decoration: none;
+  background: #31c48d;
+  color: white;
+  padding: 14px 22px;
+  border-radius: 30px;
+  font-weight: bold;
+  margin: 12px auto;
+}
+
+#status {
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📸 Meine Kamera</h1>
+<p>Deine eigene Kamera-Website</p>
+
+<div class="camera">
+  <video id="video" autoplay playsinline></video>
+</div>
+
+<button onclick="startCamera('environment')">
+  📷 Rückkamera
+</button>
+
+<button onclick="startCamera('user')">
+  🤳 Frontkamera
+</button>
+
+<br>
+
+<button class="shutter" onclick="takePhoto()">
+  ● Foto aufnehmen
+</button>
+
+<br>
+
+<button onclick="stopCamera()">
+  Kamera ausschalten
+</button>
+
+<p id="status">Kamera noch nicht gestartet</p>
+
+<canvas id="canvas"></canvas>
+
+<h2>Dein Foto</h2>
+<img id="photo" alt="Dein aufgenommenes Foto">
+
+<br>
+
+<a id="download" download="mein-foto.png">
+  ⬇ Foto herunterladen
+</a>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const photo = document.getElementById("photo");
+const statusText = document.getElementById("status");
+const download = document.getElementById("download");
+
+let stream = null;
+
+async function startCamera(mode) {
+  stopCamera();
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: mode
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    statusText.textContent = "✅ Kamera läuft!";
+  } catch (error) {
+    statusText.textContent =
+      "❌ Kamera konnte nicht gestartet werden. Bitte Berechtigung erlauben.";
+  }
+}
+
+function takePhoto() {
+  if (!stream) {
+    statusText.textContent = "Bitte zuerst die Kamera starten!";
+    return;
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const context = canvas.getContext("2d");
+  context.drawImage(video, 0, 0);
+
+  const image = canvas.toDataURL("image/png");
+
+  photo.src = image;
+  download.href = image;
+  download.style.display = "inline-block";
+
+  statusText.textContent = "📸 Foto aufgenommen!";
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+}
+</script>
+
+</body>
+</html>
